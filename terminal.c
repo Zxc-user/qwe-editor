@@ -3,17 +3,17 @@
 #include <unistd.h>
 #include "terminal.h"
 
-static struct termios origTerm ,termQwe;
-void enableRawMode(void)
+static struct termios orig_term ,term_qwe;
+void enable_raw_mode(void)
 {
-	tcgetattr(STDIN_FILENO, &origTerm);
-	termQwe = origTerm;
-	termQwe.c_lflag &= ~(ECHO | ICANON | IEXTEN | ISIG);
-	termQwe.c_iflag &= ~(IXON | IXOFF | ISTRIP);
-	termQwe.c_oflag |= (ONLCR);
-	termQwe.c_cflag &= ~CSIZE;
-	termQwe.c_cflag |= (CS8);
-	tcsetattr(STDIN_FILENO, TCSANOW, &termQwe);
+	tcgetattr(STDIN_FILENO, &orig_term);
+	term_qwe = orig_term;
+	term_qwe.c_lflag &= ~(ECHO | ICANON | IEXTEN | ISIG);
+	term_qwe.c_iflag &= ~(IXON | IXOFF | ISTRIP);
+	term_qwe.c_oflag |= (ONLCR);
+	term_qwe.c_cflag &= ~CSIZE;
+	term_qwe.c_cflag |= (CS8);
+	tcsetattr(STDIN_FILENO, TCSANOW, &term_qwe);
 
 	printf("\033[5 q");
 	printf("\033[?1000h");
@@ -22,46 +22,46 @@ void enableRawMode(void)
 
 }
 
-void disableRawMode(void)
+void disable_raw_mode(void)
 {
 	printf("\033[?1006l");
 	printf("\033[?1000l");
 	printf("\033[0 q");
 	fflush(stdout);
 
-	tcsetattr(STDIN_FILENO, TCSANOW, &origTerm);
+	tcsetattr(STDIN_FILENO, TCSANOW, &orig_term);
 }
 
-void mouseF(char ch)
+void mousef(char ch)
 {
-	static int button = 0, mouseXs = 0, mouseY = 0;
+	static int button = 0, mouse_x = 0, mouse_y = 0;
 	static char buf[32];
-	static int bufLen = 0;
+	static int buf_len = 0;
 	static int escape = 0;
 
 	if (ch == 27) 
 	{
 		escape = 1;
-		bufLen = 0;
+		buf_len = 0;
 		return;
 	}
 
 	if (escape) 
 	{
 
-		if (bufLen < (int)sizeof(buf) - 1) {buf[bufLen++] = ch;}
+		if (buf_len < (int)sizeof(buf) - 1) {buf[buf_len++] = ch;}
 		else {escape = 0;}
 
 
 		if (ch == 'M' || ch == 'm') 
 		{
-			buf[bufLen] = '\0'; 
+			buf[buf_len] = '\0'; 
 
-			if (bufLen > 2 && buf[0] == '[' && buf[1] == '<') 
+			if (buf_len > 2 && buf[0] == '[' && buf[1] == '<') 
 			{
-				if (sscanf(&buf[2], "%d;%d;%d", &button, &mouseX, &mouseY) == 3)
+				if (sscanf(&buf[2], "%d;%d;%d", &button, &mouse_x, &mouse_y) == 3)
 				{
-					printf("\rmouse button=%d x=%d y=%d", button, mouseX, mouseY);
+					printf("\rmouse button=%d x=%d y=%d", button, mouse_x, mouse_y);
 					fflush(stdout);
 				}
 			}

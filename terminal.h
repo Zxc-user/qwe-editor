@@ -1,13 +1,10 @@
 #ifndef TERMINAL_H
 #define TERMINAL_H
 
-// Включаем режим без эха и каноничности, настраиваем мышь
-void enableRawMode(void);
+void enable_raw_mode(void);
 
-// Восстанавливает исходные настройки терминала
-void disableRawMode(void);
+void disable_raw_mode(void);
 
-// Обрабатывает поток символов от мыши
-void mouseF(char ch);
+void mousef(char ch);
 
 #endif

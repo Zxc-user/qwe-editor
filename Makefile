@@ -2,22 +2,24 @@ CC = cc
 CFLAGS = -Wall -Wextra -pedantic -std=c99
 TARGET = qwe
 
-SRCS = main.c terminal.c
-
-OBJS = $(SRCS:.c=.o)
-
 .PHONY: all run clean
 
 all: $(TARGET)
 
-$(TARGET): $(OBJS)
-	$(CC) $(OBJS) -o $(TARGET) $(CFLAGS)
+$(TARGET): main.o terminal.o gapbuffer.o
+	$(CC) main.o terminal.o gapbuffer.o -o $(TARGET) $(CFLAGS)
 
-%.o: %.c
-	$(CC) -c $< -o $@ $(CFLAGS)
+main.o: main.c function.h gap_buffer.h
+	$(CC) -c main.c -o main.o $(CFLAGS)
+
+terminal.o: terminal.c function.h
+	$(CC) -c terminal.c -o terminal.o $(CFLAGS)
+
+gap_buffer.o: gapbuffer.c gapbuffer.h
+	$(CC) -c gapbuffer.c -o gapbuffer.o $(CFLAGS)
 
 run: all
-	@if [ -f ./$(TARGET) ]; then ./$(TARGET); else echo "compilation error"; exit 1; fi
+	@if [ -f ./$(TARGET) ]; then ./$(TARGET); else echo "Ошибка сборки!"; exit 1; fi
 
 clean:
-	rm -f $(TARGET) $(OBJS)
+	rm -f $(TARGET) main.o terminal.o gapbuffer.o

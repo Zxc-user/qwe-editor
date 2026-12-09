@@ -5,21 +5,20 @@
 
 int main(void)
 {
-	enableRawMode();	
-
+	enable_raw_mode();	
 
 	char ch;
 
 	while (read(STDIN_FILENO, &ch, 1) > 0)
 	{
 		if (ch == 'q') {break;} 
-		mouseF(ch);
+		mousef(ch);
 		printf("%c",ch);
 		fflush(stdout);
 		
 	}
 
-	disableRawMode();
+	disable_raw_mode();
 	return 0;
 
 }
