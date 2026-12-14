@@ -32,7 +32,7 @@ void disable_raw_mode(void)
 	tcsetattr(STDIN_FILENO, TCSANOW, &orig_term);
 }
 
-void mousef(char ch)
+int mousef(char ch)
 {
 	static int button = 0, mouse_x = 0, mouse_y = 0;
 	static char buf[32];
@@ -43,7 +43,7 @@ void mousef(char ch)
 	{
 		escape = 1;
 		buf_len = 0;
-		return;
+		return 1;
 	}
 
 	if (escape) 
@@ -66,7 +66,9 @@ void mousef(char ch)
 				}
 			}
 			escape = 0;
+			return 1;
 		}
+		return 1;
 	}
-
+	return 0;
 }

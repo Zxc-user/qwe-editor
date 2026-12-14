@@ -9,13 +9,13 @@ all: $(TARGET)
 $(TARGET): main.o terminal.o gapbuffer.o
 	$(CC) main.o terminal.o gapbuffer.o -o $(TARGET) $(CFLAGS)
 
-main.o: main.c function.h gap_buffer.h
+main.o: main.c terminal.h gapbuffer.h
 	$(CC) -c main.c -o main.o $(CFLAGS)
 
-terminal.o: terminal.c function.h
+terminal.o: terminal.c terminal.h
 	$(CC) -c terminal.c -o terminal.o $(CFLAGS)
 
-gap_buffer.o: gapbuffer.c gapbuffer.h
+gapbuffer.o: gapbuffer.c gapbuffer.h
 	$(CC) -c gapbuffer.c -o gapbuffer.o $(CFLAGS)
 
 run: all

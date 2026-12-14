@@ -5,6 +5,6 @@ void enable_raw_mode(void);
 
 void disable_raw_mode(void);
 
-void mousef(char ch);
+int mousef(char ch);
 
 #endif
