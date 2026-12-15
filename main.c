@@ -21,6 +21,17 @@ int main(void)
 		fflush(stdout);
 	}
 
+	FILE *fp = fopen("/home/ivan/it/c/qwe_text_editor/test_folder/new_file", "w");
+	if (fp != NULL) 
+	{
+		for (size_t i = 0; i < pb->num_page; i++) 
+		{
+			fwrite(pb->pages[i]->buffer, sizeof(char), pb->pages[i]->gap_start, fp);
+			fwrite(pb->pages[i]->buffer+pb->pages[i]->gap_end, sizeof(char), pb->capacity-pb->pages[i]->gap_end, fp);
+		}
+	fclose(fp);
+	}
+	
 	gap_free(pb);
 	disable_raw_mode();
 	return 0;

@@ -8,7 +8,6 @@ PagedBuffer* gap_init(size_t page_capacity)
     PagedBuffer *pb = malloc(sizeof(PagedBuffer));
     if (pb == NULL) return NULL;
 
-
     pb->capacity = page_capacity;
     pb->num_page = 1;
     pb->active_page = 0;
@@ -56,7 +55,6 @@ void text_input(PagedBuffer *pb, char ch)
     }
     else
     {
-
         Page **tmp = realloc(pb->pages, (pb->num_page + 1) * sizeof(Page*));//записываем в переменную чтоб данные не стерлись 
         if (tmp == NULL) {return;}
         pb->pages = tmp;
@@ -79,7 +77,6 @@ void text_input(PagedBuffer *pb, char ch)
 		pb->pages[pb->active_page]->buffer[0] = ch;
 		pb->pages[pb->active_page]->gap_start++;
 		printf("\nnew block ready\n");
-
     }
 }
 

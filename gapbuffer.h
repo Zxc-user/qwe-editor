@@ -18,7 +18,6 @@ typedef struct {
     size_t active_page;
 } PagedBuffer;
 
-
 PagedBuffer* gap_init(size_t page_capacity);
 void text_input(PagedBuffer *pb, char ch);
 void gap_free(PagedBuffer *pb);
