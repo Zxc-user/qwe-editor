@@ -57,7 +57,29 @@ void text_input(PagedBuffer *pb, char ch)
     else
     {
 
-        printf("\n[Page %zu full! Space allocation needed]\n", pb->active_page);
+        Page **tmp = realloc(pb->pages, (pb->num_page + 1) * sizeof(Page*));//записываем в переменную чтоб данные не стерлись 
+        if (tmp == NULL) {return;}
+        pb->pages = tmp;
+		
+		pb->pages[pb->num_page] = malloc(sizeof(Page));// выделяем стркутуру под нвый блок 
+		if (pb->pages[pb->num_page] == NULL) {return;}
+		
+		pb->pages[pb->num_page]->buffer = malloc(pb->capacity * sizeof(char));// выделяем место под буфер блока 
+		if (pb->pages[pb->num_page]->buffer == NULL)
+		{
+			free(pb->pages[pb->num_page]);
+			return;
+		}
+		
+		pb->pages[pb->num_page]->gap_start = 0;// инициализация зазора 
+		pb->pages[pb->num_page]->gap_end = pb->capacity;// инициализация зазора
+		pb->num_page++;// добавляем 1 страницу к счетчику страниц 
+		pb->active_page++;// переключаем активную страницу
+
+		pb->pages[pb->active_page]->buffer[0] = ch;
+		pb->pages[pb->active_page]->gap_start++;
+		printf("\nnew block ready\n");
+
     }
 }
 
