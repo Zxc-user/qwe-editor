@@ -8,13 +8,14 @@ int main(void)
 {
 	enable_raw_mode();	
 	PagedBuffer *pb = gap_init(1024);
-
 	char ch;
 	while (read(STDIN_FILENO, &ch, 1) > 0)
 	{
 		if (ch == 'q') {break;} 
 
-		if (mousef(ch)==1) {continue;}
+		//if (key_manag(ch)==1) {continue;}
+
+		key_manag(ch);
 		
 		text_input(pb,ch);
 		printf("%c",ch);
