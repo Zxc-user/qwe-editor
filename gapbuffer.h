@@ -22,4 +22,7 @@ PagedBuffer* gap_init(size_t page_capacity);
 void text_input(PagedBuffer *pb, char ch);
 void gap_free(PagedBuffer *pb);
 
+void gap_left(PagedBuffer *pb);
+void gap_right(PagedBuffer *pb);
+
 #endif
