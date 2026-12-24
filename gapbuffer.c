@@ -52,9 +52,7 @@ void text_input(PagedBuffer *pb, char ch)
     {
         current->buffer[current->gap_start] = ch;
         current->gap_start++;
-    }
-    else
-    {
+    } else{
         Page **tmp = realloc(pb->pages, (pb->num_page + 1) * sizeof(Page*));//записываем в переменную чтоб данные не стерлись 
         if (tmp == NULL) {return;}
         pb->pages = tmp;
@@ -76,7 +74,7 @@ void text_input(PagedBuffer *pb, char ch)
 
 		pb->pages[pb->active_page]->buffer[0] = ch;
 		pb->pages[pb->active_page]->gap_start++;
-		printf("\nnew block ready\n");
+		//printf("|");
     }
 }
 
@@ -97,41 +95,67 @@ void gap_free(PagedBuffer *pb)
 void gap_left(PagedBuffer *pb){
 
 	if (pb == NULL) {return;}
-	
     Page *current = pb->pages[pb->active_page];
-    
-    if (current->gap_start == 0) {return;}
+	if (current== NULL) {return;}
 
+///*
+    if (current->gap_start == 0){
+		if (pb->active_page == 0) {return;}
+		pb->active_page--;
+		current = pb->pages[pb->active_page];
+		
+		while (current->gap_end < pb->capacity){
+			
+			current->buffer[current->gap_start++] = current->buffer[current->gap_end++];
+		}
+
+        if (current->gap_start == 0) { return; }
+    }
+//*/
 	current->buffer[current->gap_end-1]=current->buffer[current->gap_start-1];
 	current->gap_end--;
 	current->gap_start--;
 	printf("\033[D");
 	fflush(stdout);
 
-	while(current->gap_start >= 0 &&((unsigned char)current->buffer[current->gap_start-1]& 0xC0) == 0x80){
+	while(current->gap_start > 0 &&((unsigned char)current->buffer[current->gap_start-1]& 0xC0) == 0x80){
 		current->buffer[current->gap_end-1]=current->buffer[current->gap_start-1];
 		current->gap_end--;
 		current->gap_start--;
-	}
 
-	/*if(current->gap_start >= 2 &&((unsigned char)current->buffer[current->gap_start-1]& 0xC0) == 0x80){
-		current->buffer[current->gap_end-1]=current->buffer[current->gap_start-1];
-		current->gap_end--;
-		current->gap_start--;
-		current->buffer[current->gap_end-1]=current->buffer[current->gap_start-1];
-		current->gap_end--;
-		current->gap_start--;
-	}else{
-		current->buffer[current->gap_end-1]=current->buffer[current->gap_start-1];
-		current->gap_start--;
-		current->gap_end--;
-	}*/
+		if((current->buffer[current->gap_start-1] & 0xC0) == 0xC0){
+			current->buffer[current->gap_end-1]=current->buffer[current->gap_start-1];
+			current->gap_end--;
+			current->gap_start--;
+		
+		
+		}
+		
+	}
 }
+
 
 void gap_right(PagedBuffer *pb){
 	if (pb == NULL) {return;}
     Page *current = pb->pages[pb->active_page];
-	if (current->gap_end >= pb->capacity) {return;}
+	if (current== NULL) {return;}
+
+	
+	if (current->gap_end >= pb->capacity){
+		if (pb->active_page+1 >= pb->num_page){return;}
+		pb->active_page++;
+		current = pb->pages[pb->active_page];
+	
+		while (current->gap_start>0){
+
+			current->buffer[--current->gap_end] = current->buffer[--current->gap_start];
+		}
+		if (current->gap_end >= pb->capacity) {return;}
+	
+	
+	}
+
+
 
 	current->buffer[current->gap_start]=current->buffer[current->gap_end];
 	current->gap_start++;
@@ -148,12 +172,34 @@ void gap_right(PagedBuffer *pb){
 void gap_backspase(PagedBuffer *pb){
 	if (pb == NULL) {return;}
 	Page *current = pb->pages[pb->active_page];
-	if (current->gap_start == 0) {return;}
+	if (current == NULL) {return;}
+
+
+	    if (current->gap_start == 0){
+		if (pb->active_page == 0) {return;}
+		pb->active_page--;
+		current = pb->pages[pb->active_page];
+		
+		while (current->gap_end < pb->capacity){
+			
+			current->buffer[current->gap_start++] = current->buffer[current->gap_end++];
+		}
+
+        if (current->gap_start == 0) { return; }
+    }
+
 
 	current->gap_start--;
 	
 	while(current->gap_start > 0 &&((unsigned char)current->buffer[current->gap_start]& 0xC0) == 0x80){
 		current->gap_start--;
 	}
-
 }
+
+
+
+
+
+
+
+

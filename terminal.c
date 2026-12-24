@@ -65,6 +65,7 @@ int key_manag(char ch){
 						if (buf_len > 2 && buf[0] == '[' && buf[1] == '<') {
 							if (sscanf(&buf[2], "%d;%d;%d", &button, &mouse_x, &mouse_y) == 3){
 								printf("\rmouse button=%d x=%d y=%d", button, mouse_x, mouse_y);
+								fflush(stdout);
 								switch (button){
 									case 0:{escape = 0;return KEY_LKM;}
 									case 1:{escape = 0;return KEY_MKM;}

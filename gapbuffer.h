@@ -24,5 +24,8 @@ void gap_free(PagedBuffer *pb);
 
 void gap_left(PagedBuffer *pb);
 void gap_right(PagedBuffer *pb);
+void gap_backspase(PagedBuffer *pb);
+
+
 
 #endif
