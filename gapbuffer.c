@@ -52,7 +52,55 @@ void text_input(PagedBuffer *pb, char ch)
     {
         current->buffer[current->gap_start] = ch;
         current->gap_start++;
-    } else{
+    }else if(pb->active_page < pb->num_page-1 && (pb->capacity-current->gap_end) <= (pb->pages[pb->active_page+1]->gap_end - pb->pages[pb->active_page+1]->gap_start)&&(pb->capacity - current->gap_end) > 0){
+		
+		while (pb->pages[pb->active_page+1]->gap_start>0){
+			pb->pages[pb->active_page+1]->buffer[--pb->pages[pb->active_page+1]->gap_end] = pb->pages[pb->active_page+1]->buffer[--pb->pages[pb->active_page+1]->gap_start];
+		}
+		while(current->gap_end<pb->capacity){
+			pb->pages[pb->active_page+1]->buffer[pb->pages[pb->active_page+1]->gap_start]=current->buffer[current->gap_end];
+			pb->pages[pb->active_page+1]->gap_start++;
+			current->gap_end++;
+		}
+        current->buffer[current->gap_start] = ch;
+        current->gap_start++;
+	}else{
+	
+		Page **tmp = realloc(pb->pages,(pb->num_page + 1) * sizeof(Page*));
+		if(tmp==NULL){return;}
+		pb->pages = tmp;
+
+		for (size_t i = pb->num_page; i > pb->active_page + 1; i--){
+			pb->pages[i] = pb->pages[i - 1];
+		}
+		
+		pb->pages[pb->active_page+1] = malloc(sizeof(Page));
+		
+		if (pb->pages[pb->active_page+1] == NULL) {return;}
+
+
+
+
+		
+		pb->pages[pb->active_page+1]->buffer = malloc(pb->capacity * sizeof(char));
+
+		if (pb->pages[pb->active_page+1]->buffer == NULL){
+			free(pb->pages[pb->active_page+1]);
+			return;
+		}
+		
+		pb->pages[pb->active_page+1]->gap_start = 0;// инициализация зазора 
+		pb->pages[pb->active_page+1]->gap_end = pb->capacity;// инициализация зазора
+		pb->num_page++;// добавляем 1 страницу к счетчику страниц 
+		pb->active_page++;// переключаем активную страницу
+
+		pb->pages[pb->active_page]->buffer[0] = ch;
+		pb->pages[pb->active_page]->gap_start++;
+
+	
+	}
+}
+    /*{
         Page **tmp = realloc(pb->pages, (pb->num_page + 1) * sizeof(Page*));//записываем в переменную чтоб данные не стерлись 
         if (tmp == NULL) {return;}
         pb->pages = tmp;
@@ -75,8 +123,8 @@ void text_input(PagedBuffer *pb, char ch)
 		pb->pages[pb->active_page]->buffer[0] = ch;
 		pb->pages[pb->active_page]->gap_start++;
 		//printf("|");
-    }
-}
+    }*/
+
 
 void gap_free(PagedBuffer *pb)
 {
