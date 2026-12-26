@@ -70,60 +70,48 @@ void text_input(PagedBuffer *pb, char ch)
 		if(tmp==NULL){return;}
 		pb->pages = tmp;
 
+
 		for (size_t i = pb->num_page; i > pb->active_page + 1; i--){
 			pb->pages[i] = pb->pages[i - 1];
 		}
-		
+
 		pb->pages[pb->active_page+1] = malloc(sizeof(Page));
-		
 		if (pb->pages[pb->active_page+1] == NULL) {return;}
 
-
-
-
-		
 		pb->pages[pb->active_page+1]->buffer = malloc(pb->capacity * sizeof(char));
 
 		if (pb->pages[pb->active_page+1]->buffer == NULL){
 			free(pb->pages[pb->active_page+1]);
+			pb->pages[pb->active_page + 1] = NULL;
 			return;
 		}
+
+
+
 		
 		pb->pages[pb->active_page+1]->gap_start = 0;// инициализация зазора 
 		pb->pages[pb->active_page+1]->gap_end = pb->capacity;// инициализация зазора
 		pb->num_page++;// добавляем 1 страницу к счетчику страниц 
-		pb->active_page++;// переключаем активную страницу
 
-		pb->pages[pb->active_page]->buffer[0] = ch;
-		pb->pages[pb->active_page]->gap_start++;
 
-	
+		while(current->gap_end<pb->capacity){
+			pb->pages[pb->active_page+1]->buffer[pb->pages[pb->active_page+1]->gap_start]=current->buffer[current->gap_end];
+			pb->pages[pb->active_page+1]->gap_start++;
+			current->gap_end++;
+		}
+
+
+
+		if (current->gap_start < current->gap_end) {
+        current->buffer[current->gap_start] = ch;
+        current->gap_start++;
+		}else {
+            pb->active_page++;
+            pb->pages[pb->active_page]->buffer[pb->pages[pb->active_page]->gap_start] = ch;
+            pb->pages[pb->active_page]->gap_start++;
+        }
 	}
 }
-    /*{
-        Page **tmp = realloc(pb->pages, (pb->num_page + 1) * sizeof(Page*));//записываем в переменную чтоб данные не стерлись 
-        if (tmp == NULL) {return;}
-        pb->pages = tmp;
-		
-		pb->pages[pb->num_page] = malloc(sizeof(Page));// выделяем стркутуру под нвый блок 
-		if (pb->pages[pb->num_page] == NULL) {return;}
-		
-		pb->pages[pb->num_page]->buffer = malloc(pb->capacity * sizeof(char));// выделяем место под буфер блока 
-		if (pb->pages[pb->num_page]->buffer == NULL)
-		{
-			free(pb->pages[pb->num_page]);
-			return;
-		}
-		
-		pb->pages[pb->num_page]->gap_start = 0;// инициализация зазора 
-		pb->pages[pb->num_page]->gap_end = pb->capacity;// инициализация зазора
-		pb->num_page++;// добавляем 1 страницу к счетчику страниц 
-		pb->active_page++;// переключаем активную страницу
-
-		pb->pages[pb->active_page]->buffer[0] = ch;
-		pb->pages[pb->active_page]->gap_start++;
-		//printf("|");
-    }*/
 
 
 void gap_free(PagedBuffer *pb)
@@ -243,11 +231,3 @@ void gap_backspase(PagedBuffer *pb){
 		current->gap_start--;
 	}
 }
-
-
-
-
-
-
-
-
